@@ -1,0 +1,115 @@
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using UnityEngine.SceneManagement;
+using System.Collections;
+using UnityEngine.Audio;
+
+[System.Serializable]
+public class Level
+{
+    // public int levelSceneIndex;
+    public string levelName;
+    public string tips;
+}
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance { get; private set; }
+
+    private void Awake()
+    {
+        // If there is an instance, and it's not me, delete myself.
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+        }
+        else
+        {
+            DontDestroyOnLoad(gameObject);
+            Instance = this;
+        }
+    }
+
+    [Header("Transitions")]
+    [SerializeField] private Animator transitionAnim;
+
+    [Header("Audio")]
+    [SerializeField] private Slider[] musicSliders;
+    [SerializeField] private Slider[] sfxSliders;
+
+    private void Start()
+    {
+        if (SceneManager.GetActiveScene().buildIndex == 0)
+        {
+            SceneManager.LoadSceneAsync(1);
+            PlayTransitionSound(false);
+        }
+    }
+
+    public void QuitGame()
+    {
+        Application.Quit();
+    }
+
+    public void PlayTransitionSound(bool enter)
+    {
+        SoundManager.Instance.Play(enter ? 9 : 10, 0.5f, true);
+    }
+
+    private void InitializeAllButtonSounds()
+    {
+        foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            b.onClick.AddListener(() => SoundManager.Instance.Play(8, 0.6f, true));
+        }
+    }
+
+    private void InitializeVolumeSliders()
+    {
+        foreach (Slider s in musicSliders)
+        {
+            s.onValueChanged.AddListener(SetMusicVolume);
+        }
+        foreach (Slider s in sfxSliders)
+        {
+            s.onValueChanged.AddListener(SetSFXVolume);
+        }
+    }
+
+    private void EnterLevel(int levelIndex)
+    {
+        StartCoroutine(_EnterLevel(levelIndex));
+    }
+
+    private IEnumerator _EnterLevel(int levelIndex)
+    {
+        transitionAnim.SetTrigger("Start");
+        PlayTransitionSound(true);
+        yield return new WaitForSeconds(0.5f); // allow half second transition time
+
+        SceneManager.LoadScene(levelIndex + 2); // the offset is pretty important
+        GUIManager.Instance.SetPage("game");
+
+        transitionAnim.SetTrigger("End");
+        PlayTransitionSound(false);
+    }
+
+    public void SetMusicVolume(float value)
+    {
+        SoundManager.Instance.SetParameter("MusicVolume", value);
+        foreach (Slider s in musicSliders)
+        {
+            s.value = value;
+        }
+    }
+
+    public void SetSFXVolume(float value)
+    {
+        SoundManager.Instance.SetParameter("SFXVolume", value);
+        foreach (Slider s in sfxSliders)
+        {
+            s.value = value;
+        }
+    }
+}

@@ -1,0 +1,50 @@
+using UnityEngine;
+
+public abstract class ProjectileBase : MonoBehaviour
+{
+    public float damage;
+    public float lifetime;
+    protected string shooterTag;
+    protected Rigidbody2D rb;
+    protected float timeoutTime;
+
+    protected virtual void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
+    protected virtual void Start()
+    {
+        timeoutTime = Time.time + lifetime;
+    }
+    protected virtual void Update()
+    {
+        if (Time.time >= timeoutTime)
+        {
+            Destroy(gameObject);
+        }
+    }
+    public void SetPlayerAsShooter()
+    {
+        shooterTag = "Player";
+    }
+
+    public void SetEnemyAsShooter()
+    {
+        shooterTag = "Enemy";
+    }
+    
+    protected virtual void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag(shooterTag) || other.CompareTag("Projectile"))
+        {
+            return;
+        }
+        else if (other.CompareTag("Player"))
+        {
+            // PlayerHealth health = other.GetComponent<PlayerHealth>();
+            // health.health -= damage;
+        }
+
+        Destroy(gameObject);
+    }
+}
