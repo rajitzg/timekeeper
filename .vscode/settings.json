@@ -66,5 +66,7 @@
     "explorer.fileNesting.patterns": {
         "*.sln": "*.csproj",
     },
-    "dotnet.defaultSolution": "Count Down.sln"
+    "dotnet.defaultSolution": "Count Down.sln",
+    "omnisharp.enableMsBuildLoadProjectsOnDemand": false,
+    "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution"
 }

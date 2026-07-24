@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class EnemyManager : MonoBehaviour
+public class EnemyHandler : MonoBehaviour
 {
     [Header("Enemy Info")]
     public string enemyName;
@@ -22,6 +22,8 @@ public class EnemyManager : MonoBehaviour
     public float maxHealth;
 
     [NonSerialized] public float health;
+
+    public event Action OnEnemyDestroyed;
 
     private Rigidbody2D rb;
     private Transform playerPos;
@@ -75,7 +77,7 @@ public class EnemyManager : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            
+            other.GetComponent<PlayerHandler>().TakeDamage(meleeDamage);
         }
     }
 
@@ -88,6 +90,15 @@ public class EnemyManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        
+        OnEnemyDestroyed?.Invoke();
+    }
+
+    public void TakeDamage(float damage)
+    {
+        health -= damage;
+        if (health <= 0)
+        {
+            Destroy(gameObject);
+        }
     }
 }

@@ -1,0 +1,17 @@
+{
+    "name": "CountDown.LevelGeneration",
+    "rootNamespace": "",
+    "references": [
+        "Unity.Cinemachine",
+        "CountDown.Timekeeping"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

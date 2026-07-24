@@ -135,6 +135,12 @@ MonoBehaviour:
   minDoors: 2
   maxDoors: 3
   roomWeight: 2
+  roomType: 1
+  occurrence:
+    min: 0
+    max: 20
+  minGraphDepth: 0
+  allowedOrientations: 00000000010000000200000003000000
   virtualCam: {fileID: 7402341286135647637}
 --- !u!61 &5095656686539067371
 BoxCollider2D:

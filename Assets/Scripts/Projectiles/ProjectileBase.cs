@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public abstract class ProjectileBase : MonoBehaviour
 {
     public float damage;
@@ -7,6 +8,7 @@ public abstract class ProjectileBase : MonoBehaviour
     protected string shooterTag;
     protected Rigidbody2D rb;
     protected float timeoutTime;
+
 
     protected virtual void Awake()
     {
@@ -32,7 +34,7 @@ public abstract class ProjectileBase : MonoBehaviour
     {
         shooterTag = "Enemy";
     }
-    
+
     protected virtual void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag(shooterTag) || other.CompareTag("Projectile"))
@@ -41,8 +43,10 @@ public abstract class ProjectileBase : MonoBehaviour
         }
         else if (other.CompareTag("Player"))
         {
-            // PlayerHealth health = other.GetComponent<PlayerHealth>();
-            // health.health -= damage;
+            if (other.TryGetComponent(out PlayerHandler player))
+            {
+                player.TakeDamage(damage);
+            }
         }
 
         Destroy(gameObject);

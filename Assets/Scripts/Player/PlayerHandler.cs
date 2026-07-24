@@ -1,6 +1,7 @@
 using UnityEngine;
+using System;
 
-public class PlayerHandler : MonoBehaviour 
+public class PlayerHandler : MonoBehaviour
 {
 
     private PlayerControls playerControls;
@@ -11,6 +12,8 @@ public class PlayerHandler : MonoBehaviour
     [SerializeField] private float dashCooldown = 1f;
     [SerializeField] private float dashCooldownTimer = 0f;
     private bool isDashing = false;
+
+    public event Action<float> OnPlayerHit;
 
     private void Awake()
     {
@@ -58,5 +61,13 @@ public class PlayerHandler : MonoBehaviour
     {
         isDashing = false;
         dashCooldownTimer = dashCooldown;
+    }
+
+    public void TakeDamage(float damage)
+    {
+        OnPlayerHit?.Invoke(damage);
+        animator.SetTrigger("Hit");
+        rigidbody.linearVelocity = Vector2.zero;
+        rigidbody.linearVelocity = Vector2.zero;
     }
 }
