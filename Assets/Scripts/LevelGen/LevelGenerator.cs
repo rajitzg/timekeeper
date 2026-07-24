@@ -134,8 +134,8 @@ public class LevelGenerator : MonoBehaviour
         foreach (RoomPlacement placement in plan.Placements)
         {
             Vector3 worldPos = new Vector3(
-                placement.Translation.x * settings.roomSize.x,
-                placement.Translation.y * settings.roomSize.y,
+                (placement.Translation.x * settings.roomSize.x) + settings.startPosition.x,
+                (placement.Translation.y * settings.roomSize.y) + settings.startPosition.y,
                 0f);
             Quaternion rotation = MirrorMath.ToQuaternion(placement.Orientation);
             RoomData instance = Instantiate(placement.Room.Prefab, worldPos, rotation, transform);

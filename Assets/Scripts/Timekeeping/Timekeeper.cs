@@ -1,17 +1,19 @@
 using UnityEngine;
 using System;
+using TMPro;
 
 public class Timekeeper : MonoBehaviour
 {
 
     [SerializeField] private float initialTime = 100f;
+    [SerializeField] private PlayerHandler player;
+
+    [SerializeField] private TMP_Text timeText;
 
     public float Remaining { get; private set; }
     public float Elapsed { get; private set; }
     public bool IsRunning { get; private set; }
     public event Action TimedOut;
-
-    private float scalar = 1f;
 
     private void Awake()
     {
@@ -23,11 +25,13 @@ public class Timekeeper : MonoBehaviour
     public void Start()
     {
         IsRunning = true;
+        player.OnPlayerHit += DrainTime;
     }
 
     public void Stop()
     {
         IsRunning = false;
+        player.OnPlayerHit -= DrainTime;
     }
 
     public void Reset()
@@ -41,9 +45,9 @@ public class Timekeeper : MonoBehaviour
         Remaining += time;
     }
 
-    public void DrainTime(float scalar)
+    public void DrainTime(float time)
     {
-        this.scalar = scalar;
+        Remaining -= time;
     }
 
     public void SetTime(float time)
@@ -55,12 +59,23 @@ public class Timekeeper : MonoBehaviour
     {
         if (IsRunning)
         {
-            Remaining -= Time.deltaTime * scalar;
+            Remaining -= Time.deltaTime;
             Elapsed += Time.deltaTime;
             if (Remaining <= 0f)
             {
                 TimedOut?.Invoke();
             }
+            timeText.text = Remaining.ToString("F0");
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            AddTime(GameManager.Instance.sandCount);
+            GameManager.Instance.sandCount = 0;
+            GameManager.Instance.UpdateSandCountText();
         }
     }
 }

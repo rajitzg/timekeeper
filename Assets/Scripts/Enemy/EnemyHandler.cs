@@ -21,6 +21,10 @@ public class EnemyHandler : MonoBehaviour
     [Header("Other Stats")]
     public float maxHealth;
 
+    [Header("Loot")]
+    [SerializeField] private int sandAmount = 1;
+    [SerializeField] private GameObject sandPickupPrefab;
+
     [NonSerialized] public float health;
 
     public event Action OnEnemyDestroyed;
@@ -39,12 +43,6 @@ public class EnemyHandler : MonoBehaviour
 
     void Update()
     {
-        if (health <= 0)
-        {
-            Debug.Log($"{name} died!");
-            Destroy(gameObject);
-        }
-
         if (enemyBehavior.ShouldShoot(transform, playerPos, attackRange))
         {
             if (projectile == null)
@@ -54,6 +52,7 @@ public class EnemyHandler : MonoBehaviour
             else if (Time.time >= nextFireTime)
             {
                 nextFireTime = Time.time + 1f / fireRate;
+
 
                 ProjectileBase newProjectile = Instantiate(
                     projectile,
@@ -88,9 +87,29 @@ public class EnemyHandler : MonoBehaviour
         transform.rotation = quaternion;
     }
 
-    private void OnDestroy()
+    private void Die()
     {
+        Debug.Log($"{name} died!");
+        DropSand();
         OnEnemyDestroyed?.Invoke();
+        Destroy(gameObject);
+    }
+
+    private void DropSand()
+    {
+        if (sandPickupPrefab == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < sandAmount; i++)
+        {
+            Instantiate(
+                sandPickupPrefab,
+                transform.position + new Vector3(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f), 0),
+                Quaternion.identity
+            );
+        }
     }
 
     public void TakeDamage(float damage)
@@ -98,7 +117,7 @@ public class EnemyHandler : MonoBehaviour
         health -= damage;
         if (health <= 0)
         {
-            Destroy(gameObject);
+            Die();
         }
     }
 }

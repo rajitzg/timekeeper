@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEditor.EditorTools;
 using UnityEngine;
 
 /// <summary>
@@ -253,6 +254,9 @@ public class LevelGenerationSettings
 {
     [Tooltip("World units per logical grid cell.")]
     public Vector2Int roomSize = new Vector2Int(16, 9);
+
+    [Tooltip("Starting room coordinates.")]
+    public Vector2 startPosition = new Vector2(0, 0);
 
     [Tooltip("Fixed special starting room prefab.")]
     public RoomData startRoom;

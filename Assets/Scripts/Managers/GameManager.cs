@@ -1,9 +1,10 @@
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-using UnityEngine.SceneManagement;
 using System.Collections;
+using System;
+using TMPro;
+using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 [System.Serializable]
 public class Level
@@ -38,6 +39,12 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Slider[] musicSliders;
     [SerializeField] private Slider[] sfxSliders;
 
+
+    [Header("Sand GUI")]
+    [SerializeField] private TMP_Text sandCountText;
+    [NonSerialized] public int sandCount = 0;
+
+
     private void Start()
     {
         if (SceneManager.GetActiveScene().buildIndex == 0)
@@ -45,6 +52,7 @@ public class GameManager : MonoBehaviour
             SceneManager.LoadSceneAsync(1);
             PlayTransitionSound(false);
         }
+        sandCountText.text = sandCount.ToString();
     }
 
     public void QuitGame()
@@ -111,5 +119,16 @@ public class GameManager : MonoBehaviour
         {
             s.value = value;
         }
+    }
+
+    public void UpdateSandCountText()
+    {
+        sandCountText.text = sandCount.ToString();
+    }
+
+    public void AddSand(int amount)
+    {
+        sandCount += amount;
+        UpdateSandCountText();
     }
 }

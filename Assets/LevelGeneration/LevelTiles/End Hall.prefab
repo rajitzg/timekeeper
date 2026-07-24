@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: -1327199706419119994}
   - component: {fileID: 5095656686539067371}
   m_Layer: 6
-  m_Name: Hall
+  m_Name: End Hall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -218,7 +218,7 @@ MonoBehaviour:
     FieldOfView: 60
     OrthographicSize: 4.5
     NearClipPlane: 0.3
-    FarClipPlane: 10
+    FarClipPlane: 20
     Dutch: 0
     ModeOverride: 0
     PhysicalProperties:

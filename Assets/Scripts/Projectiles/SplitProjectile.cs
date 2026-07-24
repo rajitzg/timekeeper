@@ -11,6 +11,12 @@ public class SplitProjectile : ProjectileBase
     
     void OnDestroy()
     {
+        // Scene unload / play-mode exit also calls OnDestroy; don't spawn then.
+        if (!gameObject.scene.isLoaded)
+        {
+            return;
+        }
+
         Split();
     }
 

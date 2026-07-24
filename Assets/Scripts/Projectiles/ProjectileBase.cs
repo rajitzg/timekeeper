@@ -37,7 +37,9 @@ public abstract class ProjectileBase : MonoBehaviour
 
     protected virtual void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag(shooterTag) || other.CompareTag("Projectile"))
+
+        // ignore self and projectiles, and if the other object is a trigger
+        if (other.CompareTag(shooterTag) || other.CompareTag("Projectile") || other.isTrigger)
         {
             return;
         }

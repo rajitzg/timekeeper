@@ -43,6 +43,10 @@ public class TileSpawn : MonoBehaviour
         {
             animator.SetTrigger("EnterRoom");
         }
+        else
+        {
+            Debug.LogError("Animator is not assigned to TileSpawn on " + gameObject.name);
+        }
     }
 
     // Animation Event on EnterRoom clip calls this for onEnter tiles.

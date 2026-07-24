@@ -130,7 +130,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damage: 5
-  lifetime: 1
+  lifetime: 20
 --- !u!58 &8557626552257863348
 CircleCollider2D:
   m_ObjectHideFlags: 0
