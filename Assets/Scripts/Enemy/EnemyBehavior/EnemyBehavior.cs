@@ -9,8 +9,7 @@ public abstract class EnemyBehavior : ScriptableObject
         Vector2 currentVel,
         float maxSpeed,
         float acceleration,
-        float stopDistance,
-        bool canAttack);
+        float stopDistance);
 
     public abstract bool ShouldShoot(Transform curPos, Transform playerPos, float attackRange);
 

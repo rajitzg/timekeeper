@@ -19,13 +19,12 @@ public class DashAttack : EnemyBehavior
         Vector2 currentVel,
         float maxSpeed,
         float acceleration,
-        float stopDistance,
-        bool canAttack)
+        float stopDistance)
     {
         if (!TryGetController(curPos, out DashEnemyController controller))
             return Vector2.zero;
 
-        return controller.Tick(this, playerPos, attackRange, maxSpeed, canAttack);
+        return controller.Tick(this, playerPos, attackRange, maxSpeed);
     }
 
     public override bool ShouldShoot(Transform curPos, Transform playerPos, float attackRange)

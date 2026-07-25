@@ -17,6 +17,21 @@ public class TrapBase : MonoBehaviour
     private readonly HashSet<Collider2D> occupants = new();
     private readonly HashSet<Collider2D> hitThisCycle = new();
 
+    protected bool IsActive => isActive;
+    protected float Damage => damage;
+    protected IReadOnlyCollection<Collider2D> Occupants => occupants;
+
+    protected float ScaledDamage
+    {
+        get
+        {
+            float finalDamage = damage;
+            if (RelicManager.Instance != null)
+                finalDamage *= RelicManager.Instance.TrapDamageMultiplier;
+            return finalDamage;
+        }
+    }
+
     private void Awake()
     {
         animator = GetComponent<Animator>();
@@ -30,13 +45,9 @@ public class TrapBase : MonoBehaviour
         {
             if (!isTriggered)
             {
-            isTriggered = true;
-            hitThisCycle.Clear();
+                isTriggered = true;
+                hitThisCycle.Clear();
                 animator.SetTrigger("Activate");
-            }
-            foreach (var occupant in occupants.ToArray())
-            {
-                TryHit(occupant);
             }
         }
         else if (!shouldActivate && isTriggered)
@@ -47,36 +58,59 @@ public class TrapBase : MonoBehaviour
         }
     }
 
-    private void Activate()
+    // Called by the animator when the trap is activated.
+    protected void Activate()
     {
         isActive = true;
+        OnTrapActivated();
     }
 
-    private void Deactivate()
+    // Called by the animator when the trap is deactivated.
+    protected void Deactivate()
     {
         isActive = false;
+        OnTrapDeactivated();
+    }
+
+    protected virtual void OnTrapActivated()
+    {
+        foreach (var occupant in occupants.ToArray())
+            TryHit(occupant);
+    }
+
+    protected virtual void OnTrapDeactivated()
+    {
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         occupants.Add(other);
-        if (isActive) TryHit(other);
+        OnOccupantEntered(other);
     }
+
     private void OnTriggerExit2D(Collider2D other)
     {
         occupants.Remove(other);
+        OnOccupantExited(other);
+    }
+
+    protected virtual void OnOccupantEntered(Collider2D other)
+    {
+        if (isActive) TryHit(other);
+    }
+
+    protected virtual void OnOccupantExited(Collider2D other)
+    {
         hitThisCycle.Remove(other);
     }
-    private void TryHit(Collider2D other)
+
+    protected virtual void TryHit(Collider2D other)
     {
         if (!hitThisCycle.Add(other)) return; // already hit this cycle
-        float finalDamage = damage;
-        if (RelicManager.Instance != null)
-            finalDamage *= RelicManager.Instance.TrapDamageMultiplier;
 
         if (other.CompareTag("Player"))
-            other.GetComponent<PlayerHandler>().TakeDamage(finalDamage);
+            other.GetComponent<PlayerHandler>()?.TakeDamage(ScaledDamage);
         else if (other.CompareTag("Enemy"))
-            other.GetComponent<EnemyHandler>().TakeDamage(finalDamage);
+            other.GetComponent<EnemyHandler>()?.TakeDamage(ScaledDamage);
     }
 }

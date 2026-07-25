@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class EnemyHandler : MonoBehaviour
@@ -40,9 +41,9 @@ public class EnemyHandler : MonoBehaviour
     private Transform playerPos;
     private PlayerHandler playerHandler;
     private float nextFireTime;
-    private float attackReadyTime;
     private bool isMeleeLatching;
     private float nextMeleeDamageTime;
+    private readonly Dictionary<object, float> activeDots = new();
 
     private static bool playerEnemyCollisionIgnored;
 
@@ -58,8 +59,7 @@ public class EnemyHandler : MonoBehaviour
         playerPos = player.transform;
         playerHandler = player.GetComponent<PlayerHandler>();
         playerCollider = player.GetComponent<Collider2D>();
-        attackReadyTime = Time.time + initialAttackDelay;
-        nextFireTime = attackReadyTime;
+        nextFireTime = Time.time + initialAttackDelay;
 
         IgnorePlayerEnemyLayerCollision();
     }
@@ -117,6 +117,32 @@ public class EnemyHandler : MonoBehaviour
 
         if (meleeDamage > 0f)
             UpdateMeleeLatch();
+
+        ApplyActiveDots();
+    }
+
+    public void ApplyDot(object source, float damagePerSecond)
+    {
+        if (source == null) return;
+        activeDots[source] = damagePerSecond;
+    }
+
+    public void ClearDot(object source)
+    {
+        if (source == null) return;
+        activeDots.Remove(source);
+    }
+
+    private void ApplyActiveDots()
+    {
+        if (activeDots.Count == 0) return;
+
+        float totalDps = 0f;
+        foreach (float dps in activeDots.Values)
+            totalDps += dps;
+
+        if (totalDps <= 0f) return;
+        TakeDamage(totalDps * Time.deltaTime);
     }
 
     void FixedUpdate()
@@ -128,7 +154,6 @@ public class EnemyHandler : MonoBehaviour
             return;
         }
 
-        bool canAttack = Time.time >= attackReadyTime;
         rb.linearVelocity = enemyBehavior.Move(
             transform,
             playerPos,
@@ -136,8 +161,7 @@ public class EnemyHandler : MonoBehaviour
             rb.linearVelocity,
             maxSpeed,
             acceleration,
-            stopDistance,
-            canAttack);
+            stopDistance);
         UpdateSpriteFacing();
     }
 
@@ -153,8 +177,6 @@ public class EnemyHandler : MonoBehaviour
             return;
         }
 
-        if (Time.time < attackReadyTime)
-            return;
 
         // Works even when Enemy/Player layers ignore each other physically.
         ColliderDistance2D separation = Physics2D.Distance(enemyCollider, playerCollider);
@@ -170,8 +192,7 @@ public class EnemyHandler : MonoBehaviour
         {
             isMeleeLatching = true;
             enemyBehavior.OnMeleeContact(transform);
-            playerHandler.TakeDamage(meleeDamage);
-            nextMeleeDamageTime = Time.time + meleeDamageInterval;
+            nextMeleeDamageTime = Time.time + initialAttackDelay;
             return;
         }
 
@@ -191,7 +212,7 @@ public class EnemyHandler : MonoBehaviour
         if (Mathf.Abs(dirX) < 0.01f)
             return;
 
-        spriteRenderer.flipX = dirX < 0f;
+        spriteRenderer.flipX = dirX > 0f;
     }
 
     private void Die()

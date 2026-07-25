@@ -10,8 +10,7 @@ public class MeleeAttack : EnemyBehavior
         Vector2 currentVel,
         float maxSpeed,
         float acceleration,
-        float stopDistance,
-        bool canAttack)
+        float stopDistance)
     {
         Vector2 moveInput = playerPos.position - curPos.position;
         return FindMoveVel(moveInput, currentVel, maxSpeed, acceleration, stopDistance);

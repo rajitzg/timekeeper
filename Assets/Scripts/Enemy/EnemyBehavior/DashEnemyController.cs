@@ -21,8 +21,7 @@ public class DashEnemyController : MonoBehaviour
         DashAttack config,
         Transform playerPos,
         float attackRange,
-        float maxSpeed,
-        bool canAttack)
+        float maxSpeed)
     {
         Vector2 toPlayer = (Vector2)playerPos.position - (Vector2)transform.position;
         float distance = toPlayer.magnitude;
@@ -30,7 +29,7 @@ public class DashEnemyController : MonoBehaviour
         switch (state)
         {
             case ChargeState.Chase:
-                if (canAttack && distance <= attackRange)
+                if (distance <= attackRange)
                 {
                     state = ChargeState.Windup;
                     windupTimer = config.windupDuration;

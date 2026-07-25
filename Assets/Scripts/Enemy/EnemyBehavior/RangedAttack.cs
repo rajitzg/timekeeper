@@ -10,8 +10,7 @@ public class RangedAttack : EnemyBehavior
         Vector2 currentVel,
         float maxSpeed,
         float acceleration,
-        float stopDistance,
-        bool canAttack)
+        float stopDistance)
     {
         Vector3 targetPos = Vector2.LerpUnclamped(playerPos.position, curPos.position, attackRange / (playerPos.position - curPos.position).magnitude * 0.8f);
         Vector2 moveInput = targetPos - curPos.position;

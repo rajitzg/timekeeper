@@ -298,4 +298,11 @@ AnimationClip:
   m_EulerEditorCurves: []
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
-  m_Events: []
+  m_Events:
+  - time: 0.35
+    functionName: Activate
+    data: 
+    objectReferenceParameter: {fileID: 2828539978128429111, guid: 224e70925f76f4959a35d3f2d6fcf979, type: 3}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0

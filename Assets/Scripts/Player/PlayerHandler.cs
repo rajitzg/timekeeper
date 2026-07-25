@@ -36,6 +36,7 @@ public class PlayerHandler : MonoBehaviour
     private bool pendingPassthroughOverrun = false;
     private Vector2 facingDirection = Vector2.right;
     private readonly List<Collider2D> dashOverlapResults = new();
+    private readonly Dictionary<object, float> activeDots = new();
     private int enemyLayer = -1;
 
     public bool IsDashing => isDashing;
@@ -123,6 +124,34 @@ public class PlayerHandler : MonoBehaviour
             if (dashCooldownTimer <= 0f)
                 RefillDashCharges();
         }
+
+        ApplyActiveDots();
+    }
+
+    public void ApplyDot(object source, float damagePerSecond)
+    {
+        if (source == null) return;
+        activeDots[source] = damagePerSecond;
+    }
+
+    public void ClearDot(object source)
+    {
+        if (source == null) return;
+        activeDots.Remove(source);
+    }
+
+    private void ApplyActiveDots()
+    {
+        if (activeDots.Count == 0) return;
+
+        float totalDps = 0f;
+        foreach (float dps in activeDots.Values)
+            totalDps += dps;
+
+        if (totalDps <= 0f) return;
+
+        // Continuous drain without hit-stun / anim spam each frame.
+        TakeDamage(totalDps * Time.deltaTime, playHitReaction: false);
     }
 
     private void Dash()
@@ -203,12 +232,15 @@ public class PlayerHandler : MonoBehaviour
         spriteRenderer.flipX = facingDirection.x < 0f;
     }
 
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, bool playHitReaction = true)
     {
         if (isDashing)
             return;
 
         OnPlayerHit?.Invoke(damage);
+        if (!playHitReaction)
+            return;
+
         animator.SetTrigger("Hit");
         rigidbody.linearVelocity = Vector2.zero;
     }

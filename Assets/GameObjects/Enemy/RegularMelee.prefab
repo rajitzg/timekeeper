@@ -183,7 +183,7 @@ MonoBehaviour:
   attackRange: 0
   meleeDamage: 5
   meleeDamageInterval: 1
-  initialAttackDelay: 0.25
+  initialAttackDelay: 0.5
   maxSpeed: 3
   acceleration: 100
   stopDistance: 8
