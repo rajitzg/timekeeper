@@ -1,5 +1,5 @@
-using UnityEngine;
 using System;
+using UnityEngine;
 
 public class PlayerHandler : MonoBehaviour
 {
@@ -12,12 +12,21 @@ public class PlayerHandler : MonoBehaviour
     [SerializeField] private float dashCooldown = 1f;
     [SerializeField] private float dashCooldownTimer = 0f;
     private bool isDashing = false;
+    private int dashCharges;
 
     public event Action<float> OnPlayerHit;
+
+    int MaxDashCharges =>
+        RelicManager.Instance != null && RelicManager.Instance.Has(RelicId.ExtraDash) ? 2 : 1;
 
     private void Awake()
     {
         playerControls = new PlayerControls();
+    }
+
+    private void Start()
+    {
+        RefillDashCharges();
     }
 
     private void OnEnable()
@@ -32,6 +41,12 @@ public class PlayerHandler : MonoBehaviour
 
     private void Update()
     {
+        if (playerControls.Player.CycleItem.WasPressedThisFrame())
+            ItemInventory.Instance?.CycleSelected();
+
+        if (playerControls.Player.UseItem.WasPressedThisFrame())
+            ItemInventory.Instance?.TryUseSelected(transform);
+
         if (isDashing)
         {
             return;
@@ -39,7 +54,7 @@ public class PlayerHandler : MonoBehaviour
         Vector2 moveDirection = playerControls.Player.Move.ReadValue<Vector2>();
         rigidbody.linearVelocity = moveDirection * moveSpeed;
 
-        if (playerControls.Player.Dash.WasPressedThisFrame() && dashCooldownTimer <= 0f)
+        if (playerControls.Player.Dash.WasPressedThisFrame() && dashCharges > 0)
         {
             Dash(moveDirection);
         }
@@ -47,11 +62,14 @@ public class PlayerHandler : MonoBehaviour
         if (dashCooldownTimer > 0f)
         {
             dashCooldownTimer -= Time.deltaTime;
+            if (dashCooldownTimer <= 0f)
+                RefillDashCharges();
         }
     }
 
     private void Dash(Vector2 moveDirection)
     {
+        dashCharges--;
         isDashing = true;
         animator.SetTrigger("Dash");
         rigidbody.linearVelocity = moveDirection * dashSpeed;
@@ -60,8 +78,11 @@ public class PlayerHandler : MonoBehaviour
     private void EndDash()
     {
         isDashing = false;
-        dashCooldownTimer = dashCooldown;
+        if (dashCharges <= 0)
+            dashCooldownTimer = dashCooldown;
     }
+
+    void RefillDashCharges() => dashCharges = MaxDashCharges;
 
     public void TakeDamage(float damage)
     {

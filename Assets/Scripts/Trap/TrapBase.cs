@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TrapBase : MonoBehaviour
@@ -12,6 +14,9 @@ public class TrapBase : MonoBehaviour
     private bool isActive = false;
     private bool isTriggered = false;
 
+    private readonly HashSet<Collider2D> occupants = new();
+    private readonly HashSet<Collider2D> hitThisCycle = new();
+
     private void Awake()
     {
         animator = GetComponent<Animator>();
@@ -20,51 +25,58 @@ public class TrapBase : MonoBehaviour
 
     private void Update()
     {
-        isActive = (timekeeper.Elapsed + offset) % timeToActivate < uptime;
-        if (isActive)
+        bool shouldActivate = (timekeeper.Elapsed + offset) % timeToActivate < uptime;
+        if (shouldActivate)
         {
             if (!isTriggered)
             {
-                isTriggered = true;
+            isTriggered = true;
+            hitThisCycle.Clear();
                 animator.SetTrigger("Activate");
             }
-        }
-        else
-        {
-            if (isTriggered)
+            foreach (var occupant in occupants.ToArray())
             {
-                isTriggered = false;
-                animator.SetTrigger("Deactivate");
+                TryHit(occupant);
             }
+        }
+        else if (!shouldActivate && isTriggered)
+        {
+            isTriggered = false;
+            animator.SetTrigger("Deactivate");
+            hitThisCycle.Clear();
         }
     }
 
     private void Activate()
     {
-        isTriggered = true;
+        isActive = true;
     }
 
     private void Deactivate()
     {
-        isTriggered = false;
+        isActive = false;
     }
 
-    private void OnTriggerStay2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other)
     {
-
-        if (!isActive)
-        {
-            return;
-        }
+        occupants.Add(other);
+        if (isActive) TryHit(other);
+    }
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        occupants.Remove(other);
+        hitThisCycle.Remove(other);
+    }
+    private void TryHit(Collider2D other)
+    {
+        if (!hitThisCycle.Add(other)) return; // already hit this cycle
+        float finalDamage = damage;
+        if (RelicManager.Instance != null)
+            finalDamage *= RelicManager.Instance.TrapDamageMultiplier;
 
         if (other.CompareTag("Player"))
-        {
-            other.GetComponent<PlayerHandler>().TakeDamage(damage * Time.deltaTime);
-        }
-
-        if (other.CompareTag("Enemy"))
-        {
-            other.GetComponent<EnemyHandler>().TakeDamage(damage * Time.deltaTime);
-        }
+            other.GetComponent<PlayerHandler>().TakeDamage(finalDamage);
+        else if (other.CompareTag("Enemy"))
+            other.GetComponent<EnemyHandler>().TakeDamage(finalDamage);
     }
 }

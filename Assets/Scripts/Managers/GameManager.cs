@@ -29,7 +29,29 @@ public class GameManager : MonoBehaviour
         {
             DontDestroyOnLoad(gameObject);
             Instance = this;
+            EnsureRunLoadoutManagers();
         }
+    }
+
+    void EnsureRunLoadoutManagers()
+    {
+        if (GetComponent<RelicManager>() == null)
+            gameObject.AddComponent<RelicManager>();
+        if (GetComponent<ItemInventory>() == null)
+            gameObject.AddComponent<ItemInventory>();
+    }
+
+    public void ClearRunLoadout()
+    {
+        RelicManager.Instance?.ClearRun();
+        ItemInventory.Instance?.ClearRun();
+        sandCount = 0;
+        UpdateSandCountText();
+    }
+
+    public void StartNewRun()
+    {
+        ClearRunLoadout();
     }
 
     [Header("Transitions")]
@@ -92,6 +114,7 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator _EnterLevel(int levelIndex)
     {
+        StartNewRun();
         transitionAnim.SetTrigger("Start");
         PlayTransitionSound(true);
         yield return new WaitForSeconds(0.5f); // allow half second transition time
@@ -123,7 +146,8 @@ public class GameManager : MonoBehaviour
 
     public void UpdateSandCountText()
     {
-        sandCountText.text = sandCount.ToString();
+        if (sandCountText != null)
+            sandCountText.text = sandCount.ToString();
     }
 
     public void AddSand(int amount)

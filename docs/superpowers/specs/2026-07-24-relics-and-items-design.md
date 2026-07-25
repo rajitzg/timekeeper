@@ -25,12 +25,11 @@ Add run-persistent **relics** (passive, unique) and **items** (active, limited i
 Two run-scoped singletons (same lifetime pattern as `GameManager`):
 
 ```
-RelicPickup ──► RelicManager (HashSet<RelicId>, query helpers)
-ItemPickup  ──► ItemInventory (slot buffer, selected index, TryUse)
+Pickup(Sand|Relic|Item) ──► GameManager / RelicManager / ItemInventory
 
-PlayerHandler ──cycle/use──► ItemInventory
-PlayerHandler ──query──► RelicManager (dash charges)
-TrapBase     ──query──► RelicManager (damage multiplier)
+PlayerHandler ──cycle/use──► ItemInventory ──raise──► ItemEvents
+LockedDoor / Timekeeper ──subscribe──► ItemEvents (set Success)
+PlayerHandler / TrapBase ──query──► RelicManager
 ItemInventory ──query──► RelicManager (MaxItemSlots)
 ```
 
@@ -41,6 +40,8 @@ ItemInventory ──query──► RelicManager (MaxItemSlots)
 - Keeping inventory out of `PlayerHandler` avoids mixing movement/combat with capacity, persistence, and consume rules. Capacity already depends on a relic.
 
 ## RelicManager
+
+Owns relic state directly (no separate state class). Same singleton / `DontDestroyOnLoad` pattern as `GameManager`.
 
 **API (conceptual):**
 
@@ -57,9 +58,11 @@ ItemInventory ──query──► RelicManager (MaxItemSlots)
 - `DoubleTrapDamage` — traps deal double damage to everyone
 - `ExtraItemSlot` — item capacity 2 → 3
 
-**Pickup:** `RelicPickup` (mirror `SandPickup`) calls `Collect`. Destroy the pickup only when `Collect` returns true (newly owned). If already owned, leave it in the world (v1; feedback can come later).
+**Pickup:** handled by the shared `Pickup` component (`PickupKind.Relic`) — see Pickups below.
 
 ## ItemInventory
+
+Owns the slot buffer directly (no separate state class). Same singleton / `DontDestroyOnLoad` pattern as `GameManager`.
 
 **State:**
 
@@ -70,7 +73,7 @@ ItemInventory ──query──► RelicManager (MaxItemSlots)
 
 - `bool TryAdd(ItemId id)` — false if at effective capacity; raises `OnChanged`
 - `void CycleSelected()` — advances selection among occupied slots
-- `bool TryUseSelected(ItemUseContext ctx)` — resolves behavior, calls `Use`; consumes on **successful** use per item rules
+- `bool TryUseSelected(Transform user)` — raises `ItemEvents` for the selected id; consumes only if a subscriber sets `attempt.Success`
 - `void ClearRun()`
 - Read accessors for UI (slots, selected index)
 
@@ -80,32 +83,27 @@ ItemInventory ──query──► RelicManager (MaxItemSlots)
 
 ## Item use model
 
-**`ItemUseContext`** carries refs the behavior needs, e.g.:
+**Static events** (`ItemEvents`) — inventory does not contain per-item gameplay logic. On use it builds an `ItemUseAttempt` (`User`, `Success`) and raises the matching event (`KeyUsed`, `TimeFreezeUsed`). Local systems subscribe and handle their own reaction:
 
-- `PlayerHandler` / player transform
-- `Timekeeper` (for time freeze)
-- Optional interaction target resolution (overlap / nearest locked door) done inside the behavior
-
-**Behavior registry:** `switch (ItemId)` or small map to methods / `IItemBehavior`. Not ScriptableObjects.
+- `LockedDoor` (LevelGen, implements `IUnlockable`) — on `KeyUsed`, unlock if in range and set `Success`
+- `Timekeeper` — on `TimeFreezeUsed`, call its own `Freeze(duration)` and set `Success` (no freeze interface; this effect is unique to Timekeeper)
 
 **Consume policy:**
 
-- Successful use → consume (remove from selected slot, fix selection)
-- Failed use (e.g. Key with no nearby door) → keep item
+- `attempt.Success == true` → consume (remove from selected slot, fix selection)
+- No subscriber succeeded (e.g. Key with no door in range) → keep item
 
 **Initial `ItemId` examples:**
 
-- `Key` — unlock nearby locked door on Use; fail if none
-- `TimeFreeze` — pause/slow time via `Timekeeper` (or equivalent); succeeds and consumes
-
-Exact freeze semantics (pause `Timekeeper.IsRunning`, scale, duration) can be decided at implementation; inventory wiring stays the same.
+- `Key` — handled by nearby `LockedDoor` subscribers
+- `TimeFreeze` — handled by `Timekeeper` (pauses countdown / `Elapsed` advance for a duration)
 
 ## System integration
 
 ### PlayerHandler
 
 - Dash: charge count = `1 + (Has(ExtraDash) ? 1 : 0)`; spend a charge on dash; restore charges when cooldown completes (simple v1)
-- Input: Cycle Item → `ItemInventory.CycleSelected()`; Use Item → build context → `TryUseSelected`
+- Input: Cycle Item → `ItemInventory.CycleSelected()`; Use Item → `TryUseSelected(transform)`
 - Does **not** store the item buffer
 
 ### TrapBase
@@ -115,9 +113,14 @@ Exact freeze semantics (pause `Timekeeper.IsRunning`, scale, duration) can be de
 
 ### Pickups & rooms
 
-- `RelicPickup` / `ItemPickup` on player trigger
-- Item pickup: only destroy if `TryAdd` succeeds; otherwise remain in world
-- Special rooms: place pickups in `RoomType.Special` prefabs (authored). Random unused-relic rolls are out of scope for v1
+One generic `Pickup` MonoBehaviour (replaces `SandPickup` / separate relic-item pickups):
+
+- `PickupKind`: `Sand` | `Relic` | `Item`
+- Serialized payload fields: `sandAmount`, `relicId`, `itemId` (only the active kind is used)
+- On player trigger: route to `GameManager.AddSand` / `RelicManager.Collect` / `ItemInventory.TryAdd`
+- Destroy only when collect succeeds (sand always succeeds if `GameManager` exists; relic only if newly owned; item only if inventory has room)
+- Lives in Assembly-CSharp (`Assets/Scripts/Pickups/`) so it can call `GameManager`
+- Special rooms: author `Pickup` on `RoomType.Special` prefabs. Random unused-relic rolls are out of scope for v1
 
 ### Run lifecycle
 
@@ -141,10 +144,11 @@ Exact freeze semantics (pause `Timekeeper.IsRunning`, scale, duration) can be de
 
 ## File sketch (implementation later)
 
-- `Assets/Scripts/Relics/RelicId.cs`, `RelicManager.cs`, `RelicPickup.cs`
-- `Assets/Scripts/Items/ItemId.cs`, `ItemInventory.cs`, `ItemPickup.cs`, `ItemUseContext.cs`, item behaviors
-- Touches: `PlayerHandler.cs`, `TrapBase.cs`, `GameManager.cs` (clear run), input actions for Cycle/Use
-- Prefabs: relic/item pickups in special room prefabs as needed
+- `Assets/Scripts/RunLoadout/` — `RelicManager.cs` (includes `RelicId`), `ItemEvents.cs` (includes `ItemId`), `ItemInventory.cs` (+ asmdef so LevelGen can reference events)
+- `Assets/Scripts/Pickups/Pickup.cs` — includes `PickupKind`; sand / relic / item (delete `SandPickup`)
+- `Assets/Scripts/LevelGen/IUnlockable.cs`, `LockedDoor.cs`
+- Touches: `PlayerHandler.cs`, `TrapBase.cs`, `Timekeeper.cs`, `GameManager.cs`, sand prefabs / `EnemyHandler` drop prefab, input actions for Cycle/Use
+- Prefabs: `Pickup` on special rooms + migrated sand drops
 
 ## Success criteria
 

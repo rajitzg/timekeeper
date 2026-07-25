@@ -15,12 +15,17 @@ public class Timekeeper : MonoBehaviour
     public bool IsRunning { get; private set; }
     public event Action TimedOut;
 
+    float freezeTimer;
+
     private void Awake()
     {
         Remaining = initialTime;
         Elapsed = 0f;
         IsRunning = false;
     }
+
+    void OnEnable() => ItemEvents.TimeFreezeUsed += OnTimeFreezeUsed;
+    void OnDisable() => ItemEvents.TimeFreezeUsed -= OnTimeFreezeUsed;
 
     public void Start()
     {
@@ -55,8 +60,25 @@ public class Timekeeper : MonoBehaviour
         Remaining = time;
     }
 
+    public void Freeze(float durationSeconds)
+    {
+        freezeTimer = Mathf.Max(freezeTimer, durationSeconds);
+    }
+
+    void OnTimeFreezeUsed(ItemUseAttempt attempt)
+    {
+        Freeze(3f);
+        attempt.Success = true;
+    }
+
     private void Update()
     {
+        if (freezeTimer > 0f)
+        {
+            freezeTimer -= Time.deltaTime;
+            return;
+        }
+
         if (IsRunning)
         {
             Remaining -= Time.deltaTime;
@@ -74,8 +96,6 @@ public class Timekeeper : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             AddTime(GameManager.Instance.sandCount);
-            GameManager.Instance.sandCount = 0;
-            GameManager.Instance.UpdateSandCountText();
         }
     }
 }
