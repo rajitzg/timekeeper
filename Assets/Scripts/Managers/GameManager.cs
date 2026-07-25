@@ -86,14 +86,14 @@ public class GameManager : MonoBehaviour
 
     public void PlayTransitionSound(bool enter)
     {
-        SoundManager.Instance.Play(enter ? 9 : 10, 0.5f, true);
+        SoundManager.Instance.Play(enter ? "transition_in" : "transition_out", 0.5f, true);
     }
 
     private void InitializeAllButtonSounds()
     {
         foreach (Button b in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            b.onClick.AddListener(() => SoundManager.Instance.Play(8, 0.6f, true));
+            b.onClick.AddListener(() => SoundManager.Instance.Play("ui_click", 0.6f, true));
         }
     }
 
@@ -123,9 +123,17 @@ public class GameManager : MonoBehaviour
 
         SceneManager.LoadScene(levelIndex + 2); // the offset is pretty important
         GUIManager.Instance.SetPage("game");
+        SoundManager.Instance.StartLevelAudio();
 
         transitionAnim.SetTrigger("End");
         PlayTransitionSound(false);
+    }
+
+    public void ReturnToMenu()
+    {
+        SoundManager.Instance.StopLevelAudio();
+        SceneManager.LoadScene(1);
+        GUIManager.Instance.SetPage("Main Menu");
     }
 
     public void SetMusicVolume(float value)
