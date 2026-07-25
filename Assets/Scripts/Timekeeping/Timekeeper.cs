@@ -16,6 +16,7 @@ public class Timekeeper : MonoBehaviour
     public event Action TimedOut;
 
     float freezeTimer;
+    bool wasFrozen;
 
     private void Awake()
     {
@@ -75,14 +76,24 @@ public class Timekeeper : MonoBehaviour
     {
         if (freezeTimer > 0f)
         {
+            if (!wasFrozen)
+            {
+                SoundManager.Instance?.PauseAmbience();
+                wasFrozen = true;
+            }
             freezeTimer -= Time.deltaTime;
-            return;
+            if (freezeTimer > 0f)
+                return;
+
+            SoundManager.Instance?.UnPauseAmbience();
+            wasFrozen = false;
         }
 
         if (IsRunning)
         {
             Remaining -= Time.deltaTime;
             Elapsed += Time.deltaTime;
+            SoundManager.Instance?.SyncAmbience(Elapsed);
             if (Remaining <= 0f)
             {
                 TimedOut?.Invoke();

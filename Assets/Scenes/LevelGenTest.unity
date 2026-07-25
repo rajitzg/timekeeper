@@ -29963,6 +29963,8 @@ MonoBehaviour:
   sfxSources: []
   music: []
   musicSource: {fileID: 0}
+  ambienceClip: {fileID: 0}
+  ambienceSource: {fileID: 0}
 --- !u!114 &1165246483
 MonoBehaviour:
   m_ObjectHideFlags: 0
