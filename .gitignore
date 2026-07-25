@@ -80,3 +80,7 @@ crashlytics-build.properties
 /TestResults-*.xml
 /unity-*.log
 /.compile-check/
+
+# Git worktrees + local agent progress
+.worktrees/
+.superpowers/
