@@ -1,6 +1,6 @@
-using UnityEngine;
 using System;
 using TMPro;
+using UnityEngine;
 
 public class Timekeeper : MonoBehaviour
 {
@@ -96,6 +96,8 @@ public class Timekeeper : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             AddTime(GameManager.Instance.sandCount);
+            GameManager.Instance.sandCount = 0;
+            GameManager.Instance.UpdateSandCountText();
         }
     }
 }

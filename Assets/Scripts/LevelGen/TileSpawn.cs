@@ -7,6 +7,9 @@ public class TileSpawn : MonoBehaviour
     public float spawnChance;
     public bool onEnter = false;
 
+    [Tooltip("If true, spawned objects use this transform's rotation (follows room mirrors and authored Z). Leave off for symmetric props like walls.")]
+    public bool inheritRotation = false;
+
     private RoomData room;
     private Animator animator;
 
@@ -55,7 +58,8 @@ public class TileSpawn : MonoBehaviour
         onEnter = false;
         if (Random.Range(0, 1f) <= spawnChance)
         {
-            Instantiate(objects[Random.Range(0, objects.Length)], transform.position, Quaternion.identity, transform);
+            Quaternion rotation = inheritRotation ? transform.rotation : Quaternion.identity;
+            Instantiate(objects[Random.Range(0, objects.Length)], transform.position, rotation, transform);
         }
     }
 }

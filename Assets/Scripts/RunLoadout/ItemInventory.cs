@@ -13,6 +13,9 @@ public class ItemInventory : MonoBehaviour
 
     public event Action OnChanged;
 
+    public int Capacity => capacity;
+    public int SelectedIndex => selectedIndex;
+
     public int Count
     {
         get
@@ -26,6 +29,9 @@ public class ItemInventory : MonoBehaviour
 
     public ItemId? SelectedItem =>
         selectedIndex >= 0 && selectedIndex < capacity ? slots[selectedIndex] : null;
+
+    public ItemId? GetSlot(int index) =>
+        index >= 0 && index < capacity ? slots[index] : null;
 
     void Awake()
     {

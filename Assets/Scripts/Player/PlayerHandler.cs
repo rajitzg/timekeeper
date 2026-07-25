@@ -1,27 +1,67 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerHandler : MonoBehaviour
 {
 
     private PlayerControls playerControls;
+    public PlayerControls Controls
+    {
+        get
+        {
+            if (playerControls == null)
+                playerControls = new PlayerControls();
+            return playerControls;
+        }
+    }
+
     [SerializeField] private Animator animator;
     [SerializeField] private Rigidbody2D rigidbody;
+    [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Collider2D playerCollider;
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private float dashSpeed = 10f;
+    [SerializeField] private float dashDistance = 1f;
+    [SerializeField] private float dashPassthroughOverrun = 0.5f;
     [SerializeField] private float dashCooldown = 1f;
     [SerializeField] private float dashCooldownTimer = 0f;
+    [SerializeField] private LayerMask dashPassThrough;
+
+    private float dashDuration => dashDistance / dashSpeed;
     private bool isDashing = false;
+    private float dashTimer = 0f;
     private int dashCharges;
+    private bool queuedDash = false;
+    private bool pendingPassthroughOverrun = false;
+    private Vector2 facingDirection = Vector2.right;
+    private readonly List<Collider2D> dashOverlapResults = new();
+    private int enemyLayer = -1;
+
+    public bool IsDashing => isDashing;
 
     public event Action<float> OnPlayerHit;
 
     int MaxDashCharges =>
         RelicManager.Instance != null && RelicManager.Instance.Has(RelicId.ExtraDash) ? 2 : 1;
 
+    private LayerMask ActiveDashExcludeLayers
+    {
+        get
+        {
+            LayerMask mask = dashPassThrough;
+            if (enemyLayer >= 0)
+                mask |= 1 << enemyLayer;
+            return mask;
+        }
+    }
+
     private void Awake()
     {
-        playerControls = new PlayerControls();
+        _ = Controls;
+        if (playerCollider == null)
+            playerCollider = GetComponent<Collider2D>();
+        enemyLayer = LayerMask.NameToLayer("Enemy");
     }
 
     private void Start()
@@ -47,17 +87,35 @@ public class PlayerHandler : MonoBehaviour
         if (playerControls.Player.UseItem.WasPressedThisFrame())
             ItemInventory.Instance?.TryUseSelected(transform);
 
-        if (isDashing)
-        {
-            return;
-        }
-        Vector2 moveDirection = playerControls.Player.Move.ReadValue<Vector2>();
-        rigidbody.linearVelocity = moveDirection * moveSpeed;
 
+        Vector2 moveDirection = playerControls.Player.Move.ReadValue<Vector2>();
+        if (moveDirection.magnitude > 0.1f)
+        {
+            facingDirection = moveDirection.normalized;
+            UpdateSpriteFacing();
+        }
         if (playerControls.Player.Dash.WasPressedThisFrame() && dashCharges > 0)
         {
-            Dash(moveDirection);
+            if (isDashing)
+            {
+                queuedDash = true;
+            }
+            else
+            {
+                Dash();
+            }
         }
+
+        if (isDashing)
+        {
+            dashTimer -= Time.deltaTime;
+            ApplyDashMotion();
+            if (dashTimer <= 0f)
+                FinishDash();
+            return;
+        }
+
+        rigidbody.linearVelocity = moveDirection.normalized * moveSpeed;
 
         if (dashCooldownTimer > 0f)
         {
@@ -67,28 +125,91 @@ public class PlayerHandler : MonoBehaviour
         }
     }
 
-    private void Dash(Vector2 moveDirection)
+    private void Dash()
     {
+        if (dashCharges <= 0) return;
         dashCharges--;
         isDashing = true;
+        dashTimer = dashDuration;
+        pendingPassthroughOverrun = false;
         animator.SetTrigger("Dash");
-        rigidbody.linearVelocity = moveDirection * dashSpeed;
+        ApplyDashMotion();
     }
 
-    private void EndDash()
+    private void FinishDash()
     {
+        if (queuedDash)
+        {
+            queuedDash = false;
+            Dash();
+            return;
+        }
+
+        // Keep dashing through enemies (or other passthrough layers) until clear.
+        if (IsOverlappingDashPassthrough())
+        {
+            pendingPassthroughOverrun = true;
+            ApplyDashMotion();
+            return;
+        }
+
+        // Short continue after exiting the enemy so the dash doesn't die on the far edge.
+        if (pendingPassthroughOverrun)
+        {
+            pendingPassthroughOverrun = false;
+            dashTimer = dashPassthroughOverrun / dashSpeed;
+            ApplyDashMotion();
+            return;
+        }
+
         isDashing = false;
+        dashTimer = 0f;
+        rigidbody.excludeLayers = 0;
         if (dashCharges <= 0)
             dashCooldownTimer = dashCooldown;
     }
 
+    private void ApplyDashMotion()
+    {
+        rigidbody.linearVelocity = facingDirection.normalized * dashSpeed;
+        rigidbody.excludeLayers = ActiveDashExcludeLayers;
+    }
+
+    private bool IsOverlappingDashPassthrough()
+    {
+        if (playerCollider == null)
+            return false;
+
+        LayerMask mask = ActiveDashExcludeLayers;
+        if (mask == 0)
+            return false;
+
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(mask);
+        filter.useTriggers = true;
+        filter.useLayerMask = true;
+
+        dashOverlapResults.Clear();
+        playerCollider.Overlap(filter, dashOverlapResults);
+        return dashOverlapResults.Count > 0;
+    }
+
     void RefillDashCharges() => dashCharges = MaxDashCharges;
+
+    private void UpdateSpriteFacing()
+    {
+        if (spriteRenderer == null || Mathf.Abs(facingDirection.x) < 0.01f)
+            return;
+        spriteRenderer.flipX = facingDirection.x < 0f;
+    }
 
     public void TakeDamage(float damage)
     {
+        if (isDashing)
+            return;
+
         OnPlayerHit?.Invoke(damage);
         animator.SetTrigger("Hit");
-        rigidbody.linearVelocity = Vector2.zero;
         rigidbody.linearVelocity = Vector2.zero;
     }
 }

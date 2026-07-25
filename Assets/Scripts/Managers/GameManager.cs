@@ -1,5 +1,5 @@
-using System.Collections;
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -66,6 +66,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TMP_Text sandCountText;
     [NonSerialized] public int sandCount = 0;
 
+    // Universal random number generator for the game, seeded from the system clock.
+    public System.Random random = new(Environment.TickCount);
 
     private void Start()
     {

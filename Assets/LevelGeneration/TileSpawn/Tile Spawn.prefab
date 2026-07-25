@@ -48,3 +48,4 @@ MonoBehaviour:
   - {fileID: 2555609256238669439, guid: 9e6a6d1782e824952a126f8013423e35, type: 3}
   spawnChance: 1
   onEnter: 0
+  inheritRotation: 0

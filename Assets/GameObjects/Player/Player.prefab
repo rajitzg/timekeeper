@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7050196642704259815}
   - component: {fileID: 2749979573483164259}
   - component: {fileID: 2985540963833952325}
+  - component: {fileID: 3124455066948172041}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -270,9 +271,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   animator: {fileID: 2749979573483164259}
   rigidbody: {fileID: 4062194684722721476}
+  spriteRenderer: {fileID: 4134380949904055803}
+  playerCollider: {fileID: 7050196642704259815}
   moveSpeed: 5
   dashSpeed: 10
-  dashDuration: 0.5
+  dashDistance: 5
+  dashPassthroughOverrun: 0.5
   dashCooldown: 1
   dashCooldownTimer: 0
-  dashDistance: 5
+  dashPassThrough:
+    serializedVersion: 2
+    m_Bits: 8
+--- !u!114 &3124455066948172041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6231030500562099985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6f708192a3b4c5d6e7f8091a2b3c4d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  drawCamera: {fileID: 0}
+  minPointSpacing: 0.08

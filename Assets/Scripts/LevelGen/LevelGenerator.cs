@@ -11,6 +11,9 @@ using Debug = UnityEngine.Debug;
 /// </summary>
 public class LevelGenerator : MonoBehaviour
 {
+    /// <summary>Raised at the start of <see cref="Generate"/> so scene systems (e.g. drawings) can reset.</summary>
+    public static event Action OnBeforeGenerate;
+
     [Tooltip("Layout generation parameters passed to the planner.")]
     public LevelGenerationSettings settings = new LevelGenerationSettings();
 
@@ -34,6 +37,8 @@ public class LevelGenerator : MonoBehaviour
     [ContextMenu("Generate Level")]
     public void Generate()
     {
+        OnBeforeGenerate?.Invoke();
+
         if (settings == null)
         {
             Debug.LogError("LevelGenerator.settings is null.");

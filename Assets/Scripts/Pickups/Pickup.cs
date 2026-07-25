@@ -10,7 +10,7 @@ public enum PickupKind
 public class Pickup : MonoBehaviour
 {
     [SerializeField] PickupKind kind;
-    [SerializeField] int sandAmount = 1;
+    [SerializeField] IntRange sandAmountRange = new(1, 1);
     [SerializeField] RelicId relicId;
     [SerializeField] ItemId itemId;
 
@@ -33,7 +33,7 @@ public class Pickup : MonoBehaviour
     bool TryCollectSand()
     {
         if (GameManager.Instance == null) return false;
-        GameManager.Instance.AddSand(sandAmount);
+        GameManager.Instance.AddSand(sandAmountRange.Sample(GameManager.Instance.random));
         return true;
     }
 }
