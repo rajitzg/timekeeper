@@ -1,8 +1,32 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
 public class SoundManager : MonoBehaviour
 {
+    public const float AmbienceResyncThreshold = 0.02f;
+
+    public static float GetSyncedAmbienceTime(float elapsed, float clipLength)
+    {
+        if (clipLength <= 0f) return 0f;
+        float t = elapsed % clipLength;
+        if (t < 0f) t += clipLength;
+        return t;
+    }
+
+    public static bool NeedsAmbienceResync(float sourceTime, float targetTime, float threshold)
+    {
+        return Mathf.Abs(sourceTime - targetTime) > threshold;
+    }
+
+    public static bool TryGetNamedClip(Dictionary<string, AudioClip> map, string name, out AudioClip clip)
+    {
+        if (map != null && name != null && map.TryGetValue(name, out clip) && clip != null)
+            return true;
+        clip = null;
+        return false;
+    }
+
     public static SoundManager Instance { get; private set; }
 
     private void Awake()
