@@ -4,8 +4,7 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "CountDown.LevelGeneration",
-        "CountDown.Managers"
+        "CountDown.LevelGeneration"
     ],
     "includePlatforms": [
         "Editor"
