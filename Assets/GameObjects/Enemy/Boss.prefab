@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 3212345601928374656}
   - component: {fileID: 2112345601928374657}
   - component: {fileID: 1012345601928374658}
+  - component: {fileID: 9112345601928374659}
   m_Layer: 3
   m_Name: Boss
   m_TagString: Enemy
@@ -229,3 +230,15 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &9112345601928374659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8712345601928374651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8f2a19b7d4630a5e6f8c2d1b09374, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

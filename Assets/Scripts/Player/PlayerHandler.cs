@@ -38,6 +38,7 @@ public class PlayerHandler : MonoBehaviour
     private readonly List<Collider2D> dashOverlapResults = new();
     private readonly Dictionary<object, DotSource> activeDots = new();
     private int enemyLayer = -1;
+    bool inputLocked;
 
     private sealed class DotSource
     {
@@ -49,6 +50,20 @@ public class PlayerHandler : MonoBehaviour
     public bool IsDashing => isDashing;
 
     public event Action<float> OnPlayerHit;
+
+    public void SetInputLocked(bool locked)
+    {
+        inputLocked = locked;
+        if (locked)
+        {
+            Controls.Player.Disable();
+            if (rigidbody != null) rigidbody.linearVelocity = Vector2.zero;
+        }
+        else
+        {
+            Controls.Player.Enable();
+        }
+    }
 
     int MaxDashCharges =>
         RelicManager.Instance != null && RelicManager.Instance.Has(RelicId.ExtraDash) ? 2 : 1;
@@ -89,6 +104,9 @@ public class PlayerHandler : MonoBehaviour
 
     private void Update()
     {
+        if (inputLocked)
+            return;
+
         if (playerControls.Player.CycleItem.WasPressedThisFrame())
             ItemInventory.Instance?.CycleSelected();
 
