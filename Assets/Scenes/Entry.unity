@@ -1575,6 +1575,8 @@ MonoBehaviour:
     sprite: {fileID: -4958760261228559320, guid: c537389865ebd4a08b29d249d3117985, type: 3}
   - id: 1
     sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  - id: 2
+    sprite: {fileID: -4958760261228559320, guid: c537389865ebd4a08b29d249d3117985, type: 3}
 --- !u!1 &866025494
 GameObject:
   m_ObjectHideFlags: 0
