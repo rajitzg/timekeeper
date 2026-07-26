@@ -93,32 +93,10 @@ public class EnemyHandler : MonoBehaviour
     {
         if (enemyBehavior.ShouldShoot(transform, playerPos, attackRange))
         {
-            if (projectile == null)
-            {
-                Debug.Log($"No projectile set on {enemyName}");
-            }
-            else if (Time.time >= nextFireTime)
+            if (Time.time >= nextFireTime)
             {
                 nextFireTime = Time.time + 1f / fireRate;
-
-                Vector2 toPlayer = ((Vector2)playerPos.position - (Vector2)transform.position).normalized;
-                float angle = Mathf.Atan2(toPlayer.y, toPlayer.x) * Mathf.Rad2Deg - 90f;
-                Quaternion aimRotation = Quaternion.Euler(0f, 0f, angle);
-
-                ProjectileBase newProjectile = Instantiate(
-                    projectile,
-                    transform.position,
-                    aimRotation
-                );
-
-                newProjectile.SetEnemyAsShooter();
-
-                Rigidbody2D projectileRb = newProjectile.GetComponent<Rigidbody2D>();
-
-                if (projectileRb != null)
-                {
-                    projectileRb.linearVelocity = toPlayer * projectileSpeed;
-                }
+                FireProjectileAtPlayer();
             }
         }
 
@@ -126,6 +104,25 @@ public class EnemyHandler : MonoBehaviour
             UpdateMeleeLatch();
 
         ApplyActiveDots();
+    }
+
+    public void FireProjectileAtPlayer()
+    {
+        if (projectile == null || playerPos == null)
+        {
+            Debug.Log($"No projectile set on {enemyName}");
+            return;
+        }
+
+        Vector2 toPlayer = ((Vector2)playerPos.position - (Vector2)transform.position).normalized;
+        float angle = Mathf.Atan2(toPlayer.y, toPlayer.x) * Mathf.Rad2Deg - 90f;
+        Quaternion aimRotation = Quaternion.Euler(0f, 0f, angle);
+
+        ProjectileBase newProjectile = Instantiate(projectile, transform.position, aimRotation);
+        newProjectile.SetEnemyAsShooter();
+        Rigidbody2D projectileRb = newProjectile.GetComponent<Rigidbody2D>();
+        if (projectileRb != null)
+            projectileRb.linearVelocity = toPlayer * projectileSpeed;
     }
 
     public void ApplyDot(object source, float damagePerTick, float interval)
