@@ -117,6 +117,12 @@ public class GameManager : MonoBehaviour
         StartCoroutine(_EnterLevel(levelIndex));
     }
 
+    // Temporary stub for BossPortal (Task 3 replaces with real boss transition).
+    public void EnterBossScene()
+    {
+        Debug.Log("EnterBossScene stub");
+    }
+
     private IEnumerator _EnterLevel(int levelIndex)
     {
         StartNewRun();
