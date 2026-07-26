@@ -52,6 +52,7 @@ public class GameManager : MonoBehaviour
     public void StartNewRun()
     {
         ClearRunLoadout();
+        EnterLevel(defaultLevelSceneName);
     }
 
     [Header("Transitions")]
@@ -68,6 +69,8 @@ public class GameManager : MonoBehaviour
 
     [Header("Level Start")]
     [SerializeField] private float levelStartCountdownSeconds = 3f;
+    [SerializeField] private string defaultLevelSceneName = "Dungeon";
+    [SerializeField] private string bossSceneName = "BossArena";
 
     // Universal random number generator for the game, seeded from the system clock.
     public System.Random random = new(Environment.TickCount);
@@ -112,33 +115,47 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void EnterLevel(int levelIndex)
+    public void EnterLevel(string sceneName)
     {
-        StartCoroutine(_EnterLevel(levelIndex));
+        StartCoroutine(_EnterLevel(sceneName, runLevelStartCountdown: true));
     }
 
-    // Temporary stub for BossPortal (Task 3 replaces with real boss transition).
     public void EnterBossScene()
     {
-        Debug.Log("EnterBossScene stub");
+        StartCoroutine(_EnterLevel(bossSceneName, runLevelStartCountdown: false));
     }
 
-    private IEnumerator _EnterLevel(int levelIndex)
+    private IEnumerator _EnterLevel(string sceneName, bool runLevelStartCountdown)
     {
-        StartNewRun();
+        if (string.IsNullOrEmpty(sceneName))
+        {
+            Debug.LogError("EnterLevel: scene name is empty.");
+            yield break;
+        }
+
         transitionAnim.SetTrigger("Start");
         PlayTransitionSound(true);
-        yield return new WaitForSeconds(0.5f); // allow half second transition time
+        yield return new WaitForSeconds(0.5f);
 
-        SceneManager.LoadScene(levelIndex + 2); // the offset is pretty important
+        var op = SceneManager.LoadSceneAsync(sceneName);
+        if (op == null)
+        {
+            Debug.LogError($"EnterLevel: scene '{sceneName}' not in Build Settings.");
+            yield break;
+        }
+        while (!op.isDone)
+            yield return null;
+
         GUIManager.Instance.SetPage("Game GUI");
 
         transitionAnim.SetTrigger("End");
         PlayTransitionSound(false);
 
-        // Let scene Start() finish (including level generation hitch) before audio/timer.
         yield return null;
-        yield return StartCoroutine(LevelStartCountdown());
+
+        if (runLevelStartCountdown)
+            yield return StartCoroutine(LevelStartCountdown());
+        // Boss: BossArenaStarter owns BeginRun + StartLevelAudio
     }
 
     private IEnumerator LevelStartCountdown()
@@ -162,6 +179,7 @@ public class GameManager : MonoBehaviour
 
     public void ReturnToMenu()
     {
+        ClearRunLoadout();
         SoundManager.Instance.StopLevelAudio();
         SceneManager.LoadScene(1);
         GUIManager.Instance.SetPage("Main Menu");
