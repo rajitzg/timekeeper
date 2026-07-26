@@ -111,6 +111,18 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 69e746b6-efe8-49d8-bdef-ec1edb05776c
     m_ActionName: 'Player/Dash[/Keyboard/space]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 7c8e9f0a-1b2c-4d3e-9f0a-1b2c3d4e5f60
+    m_ActionName: 'Player/CycleItem[/Keyboard/q]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 8d9e0f1b-2c3d-4e5f-a0b1-2c3d4e5f6071
+    m_ActionName: 'Player/UseItem[/Keyboard/e]'
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: a1b2c3d4-e5f6-7081-92a3-b4c5d6e7f809
+    m_ActionName: 'Player/Draw[/Mouse/leftButton]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: Keyboard&Mouse
   m_DefaultActionMap: Player
@@ -160,7 +172,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: a8ccac9fda91d4583994ac8d89050c9a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 06a58d6850d534865b7ca54bfdbd2799, type: 3}
   m_Color: {r: 1, g: 0.9529412, b: 0.007843138, a: 1}
   m_FlipX: 0
   m_FlipY: 0

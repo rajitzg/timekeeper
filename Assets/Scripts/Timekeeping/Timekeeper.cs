@@ -28,37 +28,53 @@ public class Timekeeper : MonoBehaviour
     void OnEnable() => ItemEvents.TimeFreezeUsed += OnTimeFreezeUsed;
     void OnDisable() => ItemEvents.TimeFreezeUsed -= OnTimeFreezeUsed;
 
-    public void Start()
+    /// <summary>Starts the run clock. Does not run automatically — call after level intro/countdown.</summary>
+    public void BeginRun()
     {
+        if (IsRunning) return;
         IsRunning = true;
-        player.OnPlayerHit += DrainTime;
+        if (player != null)
+            player.OnPlayerHit += DrainTime;
+        RefreshTimeText();
     }
 
     public void Stop()
     {
         IsRunning = false;
-        player.OnPlayerHit -= DrainTime;
+        if (player != null)
+            player.OnPlayerHit -= DrainTime;
+        SoundManager.Instance?.PauseAmbience();
     }
 
     public void Reset()
     {
         Remaining = initialTime;
         Elapsed = 0f;
+        RefreshTimeText();
+    }
+
+    public void SetDisplayText(string text)
+    {
+        if (timeText != null)
+            timeText.text = text;
     }
 
     public void AddTime(float time)
     {
         Remaining += time;
+        RefreshTimeText();
     }
 
     public void DrainTime(float time)
     {
         Remaining -= time;
+        RefreshTimeText();
     }
 
     public void SetTime(float time)
     {
         Remaining = time;
+        RefreshTimeText();
     }
 
     public void Freeze(float durationSeconds)
@@ -97,9 +113,20 @@ public class Timekeeper : MonoBehaviour
             if (Remaining <= 0f)
             {
                 TimedOut?.Invoke();
+                SoundManager.Instance?.Play("Gong", 1f, false);
+                Stop();
             }
-            timeText.text = Remaining.ToString("F0");
+            RefreshTimeText();
         }
+    }
+
+    void RefreshTimeText()
+    {
+        if (timeText == null) return;
+        // Ceil so the displayed second changes on whole Elapsed seconds
+        // (Remaining = initial - Elapsed). "F0" rounds at .5 and looks half a beat off traps.
+        int display = Mathf.Max(0, Mathf.CeilToInt(Remaining));
+        timeText.text = display.ToString();
     }
 
     private void OnTriggerEnter2D(Collider2D other)

@@ -43,7 +43,14 @@ public class EnemyHandler : MonoBehaviour
     private float nextFireTime;
     private bool isMeleeLatching;
     private float nextMeleeDamageTime;
-    private readonly Dictionary<object, float> activeDots = new();
+    private readonly Dictionary<object, DotSource> activeDots = new();
+
+    private sealed class DotSource
+    {
+        public float damage;
+        public float interval;
+        public float nextTickTime;
+    }
 
     private static bool playerEnemyCollisionIgnored;
 
@@ -121,10 +128,20 @@ public class EnemyHandler : MonoBehaviour
         ApplyActiveDots();
     }
 
-    public void ApplyDot(object source, float damagePerSecond)
+    public void ApplyDot(object source, float damagePerTick, float interval)
     {
-        if (source == null) return;
-        activeDots[source] = damagePerSecond;
+        if (source == null || interval <= 0f) return;
+
+        bool isNew = !activeDots.ContainsKey(source);
+        activeDots[source] = new DotSource
+        {
+            damage = damagePerTick,
+            interval = interval,
+            nextTickTime = Time.time + interval
+        };
+
+        if (isNew)
+            TakeDamage(damagePerTick);
     }
 
     public void ClearDot(object source)
@@ -137,12 +154,13 @@ public class EnemyHandler : MonoBehaviour
     {
         if (activeDots.Count == 0) return;
 
-        float totalDps = 0f;
-        foreach (float dps in activeDots.Values)
-            totalDps += dps;
-
-        if (totalDps <= 0f) return;
-        TakeDamage(totalDps * Time.deltaTime);
+        float now = Time.time;
+        foreach (DotSource dot in activeDots.Values)
+        {
+            if (now < dot.nextTickTime) continue;
+            TakeDamage(dot.damage);
+            dot.nextTickTime = now + dot.interval;
+        }
     }
 
     void FixedUpdate()

@@ -2,11 +2,13 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Trap that applies continuous damage-per-second while active and overlapping a target.
-/// Uses <see cref="TrapBase"/>'s damage field as DPS.
+/// Trap that applies discrete damage ticks while active and overlapping a target.
+/// Uses <see cref="TrapBase"/>'s damage field as damage-per-tick.
 /// </summary>
 public class DotTrap : TrapBase
 {
+    [SerializeField] private float tickInterval = 0.5f;
+
     protected override void OnTrapActivated()
     {
         foreach (var occupant in Occupants.ToArray())
@@ -40,11 +42,11 @@ public class DotTrap : TrapBase
     {
         if (other == null) return;
 
-        float dps = ScaledDamage;
+        float tickDamage = ScaledDamage;
         if (other.CompareTag("Player"))
-            other.GetComponent<PlayerHandler>()?.ApplyDot(this, dps);
+            other.GetComponent<PlayerHandler>()?.ApplyDot(this, tickDamage, tickInterval);
         else if (other.CompareTag("Enemy"))
-            other.GetComponent<EnemyHandler>()?.ApplyDot(this, dps);
+            other.GetComponent<EnemyHandler>()?.ApplyDot(this, tickDamage, tickInterval);
     }
 
     private void ClearDotFrom(Collider2D other)

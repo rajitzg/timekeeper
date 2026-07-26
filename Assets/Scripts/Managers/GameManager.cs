@@ -66,6 +66,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TMP_Text sandCountText;
     [NonSerialized] public int sandCount = 0;
 
+    [Header("Level Start")]
+    [SerializeField] private float levelStartCountdownSeconds = 3f;
+
     // Universal random number generator for the game, seeded from the system clock.
     public System.Random random = new(Environment.TickCount);
 
@@ -109,7 +112,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void EnterLevel(int levelIndex)
+    public void EnterLevel(int levelIndex)
     {
         StartCoroutine(_EnterLevel(levelIndex));
     }
@@ -122,11 +125,33 @@ public class GameManager : MonoBehaviour
         yield return new WaitForSeconds(0.5f); // allow half second transition time
 
         SceneManager.LoadScene(levelIndex + 2); // the offset is pretty important
-        GUIManager.Instance.SetPage("game");
-        SoundManager.Instance.StartLevelAudio();
+        GUIManager.Instance.SetPage("Game GUI");
 
         transitionAnim.SetTrigger("End");
         PlayTransitionSound(false);
+
+        // Let scene Start() finish (including level generation hitch) before audio/timer.
+        yield return null;
+        yield return StartCoroutine(LevelStartCountdown());
+    }
+
+    private IEnumerator LevelStartCountdown()
+    {
+        var timekeeper = FindFirstObjectByType<Timekeeper>();
+        int seconds = Mathf.Max(0, Mathf.CeilToInt(levelStartCountdownSeconds));
+
+        for (int n = seconds; n > 0; n--)
+        {
+            timekeeper?.SetDisplayText(n.ToString());
+            yield return new WaitForSeconds(1f);
+        }
+
+        timekeeper?.SetDisplayText("GO");
+        yield return new WaitForSeconds(0.35f);
+
+        timekeeper?.Reset();
+        timekeeper?.BeginRun();
+        SoundManager.Instance.StartLevelAudio();
     }
 
     public void ReturnToMenu()

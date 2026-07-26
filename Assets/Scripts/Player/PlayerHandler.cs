@@ -36,8 +36,15 @@ public class PlayerHandler : MonoBehaviour
     private bool pendingPassthroughOverrun = false;
     private Vector2 facingDirection = Vector2.right;
     private readonly List<Collider2D> dashOverlapResults = new();
-    private readonly Dictionary<object, float> activeDots = new();
+    private readonly Dictionary<object, DotSource> activeDots = new();
     private int enemyLayer = -1;
+
+    private sealed class DotSource
+    {
+        public float damage;
+        public float interval;
+        public float nextTickTime;
+    }
 
     public bool IsDashing => isDashing;
 
@@ -128,10 +135,21 @@ public class PlayerHandler : MonoBehaviour
         ApplyActiveDots();
     }
 
-    public void ApplyDot(object source, float damagePerSecond)
+    public void ApplyDot(object source, float damagePerTick, float interval)
     {
-        if (source == null) return;
-        activeDots[source] = damagePerSecond;
+        if (source == null || interval <= 0f) return;
+
+        bool isNew = !activeDots.ContainsKey(source);
+        activeDots[source] = new DotSource
+        {
+            damage = damagePerTick,
+            interval = interval,
+            nextTickTime = Time.time + interval
+        };
+
+        // Immediate first tick, same pattern as melee latch.
+        if (isNew)
+            TakeDamage(damagePerTick);
     }
 
     public void ClearDot(object source)
@@ -144,14 +162,13 @@ public class PlayerHandler : MonoBehaviour
     {
         if (activeDots.Count == 0) return;
 
-        float totalDps = 0f;
-        foreach (float dps in activeDots.Values)
-            totalDps += dps;
-
-        if (totalDps <= 0f) return;
-
-        // Continuous drain without hit-stun / anim spam each frame.
-        TakeDamage(totalDps * Time.deltaTime, playHitReaction: false);
+        float now = Time.time;
+        foreach (DotSource dot in activeDots.Values)
+        {
+            if (now < dot.nextTickTime) continue;
+            TakeDamage(dot.damage);
+            dot.nextTickTime = now + dot.interval;
+        }
     }
 
     private void Dash()
@@ -242,6 +259,7 @@ public class PlayerHandler : MonoBehaviour
             return;
 
         animator.SetTrigger("Hit");
+        SoundManager.Instance.Play("PlayerHit", 1f, false);
         rigidbody.linearVelocity = Vector2.zero;
     }
 }

@@ -40,6 +40,9 @@ public class TrapBase : MonoBehaviour
 
     private void Update()
     {
+        if (timekeeper == null || !timekeeper.IsRunning)
+            return;
+
         bool shouldActivate = (timekeeper.Elapsed + offset) % timeToActivate < uptime;
         if (shouldActivate)
         {
@@ -50,11 +53,10 @@ public class TrapBase : MonoBehaviour
                 animator.SetTrigger("Activate");
             }
         }
-        else if (!shouldActivate && isTriggered)
+        else if (isTriggered)
         {
             isTriggered = false;
             animator.SetTrigger("Deactivate");
-            hitThisCycle.Clear();
         }
     }
 

@@ -295,7 +295,7 @@ Transform:
   m_GameObject: {fileID: 9628777}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -32, y: -0.0000008742278, z: -10}
+  m_LocalPosition: {x: 48, y: 8.999999, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -31092,13 +31092,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mixer: {fileID: 24100000, guid: 38c7af60a71304b309b0ae19d93495a7, type: 2}
   sfx:
-  - {fileID: 8300000, guid: 651bbafc8367f476cba6d849ef657a6a, type: 3}
-  - {fileID: 8300000, guid: dbe93469687de42de95a727a3627608e, type: 3}
-  sfxSources: []
+  - name: Damage
+    clip: {fileID: 8300000, guid: b374b57e3464b4d25bc6fbecde32ad29, type: 3}
+  - name: Gong
+    clip: {fileID: 8300000, guid: a39fb17d5e53441bda21612af860bfa2, type: 3}
+  sfxSources:
+  - {fileID: 738362845}
+  - {fileID: 1118662254}
+  - {fileID: 896443716}
+  - {fileID: 221672189}
+  - {fileID: 1173617527}
+  - {fileID: 779827692}
+  - {fileID: 320171707}
+  - {fileID: 728529966}
   music: []
-  musicSource: {fileID: 0}
-  ambienceClip: {fileID: 0}
-  ambienceSource: {fileID: 0}
+  musicSource: {fileID: 919553832}
+  ambienceClip: {fileID: 8300000, guid: 27dda68cd48f34aeb831177302e218c4, type: 3}
+  ambienceSource: {fileID: 1253161857}
 --- !u!114 &1165246483
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33316,7 +33326,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 27dda68cd48f34aeb831177302e218c4, type: 3}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
