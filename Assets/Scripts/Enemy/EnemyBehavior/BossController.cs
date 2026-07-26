@@ -25,6 +25,8 @@ public class BossController : MonoBehaviour
     private float windupTimer;
     private float dashTimer;
     private float recoveryTimer;
+    private float chaseCommitTimer;
+    private bool chaseCommitInitialized;
     private Vector2 dashDirection = Vector2.right;
     private bool dashContactApplied;
     private bool smashDamageApplied;
@@ -119,6 +121,20 @@ public class BossController : MonoBehaviour
 
     Vector2 TickChase(BossBehavior config, Vector2 toPlayer, float distance, float maxSpeed)
     {
+        if (!chaseCommitInitialized)
+        {
+            chaseCommitTimer = config.chaseCommitDelay;
+            chaseCommitInitialized = true;
+        }
+
+        if (chaseCommitTimer > 0f)
+        {
+            chaseCommitTimer -= Time.fixedDeltaTime;
+            if (distance < 0.01f)
+                return Vector2.zero;
+            return toPlayer.normalized * maxSpeed;
+        }
+
         BossAttackKind attack = BossCombatHelpers.SelectAttack(
             distance,
             config.closeRange,
@@ -147,16 +163,13 @@ public class BossController : MonoBehaviour
 
     Vector2 TickSmashWindup(BossBehavior config)
     {
-        // With an Animator, smash completes via AnimEvent_SmashHit.
-        // Without one (prefab/animator wired in a later task), fall back to a timer.
-        if (animator == null)
+        // Prefer AnimEvent_SmashHit; always time out so a missing event cannot soft-lock.
+        windupTimer -= Time.fixedDeltaTime;
+        if (windupTimer <= 0f)
         {
-            windupTimer -= Time.fixedDeltaTime;
-            if (windupTimer <= 0f)
-            {
+            if (!smashDamageApplied)
                 ApplySmashDamage();
-                EnterRecovery(config);
-            }
+            EnterRecovery(config);
         }
 
         return Vector2.zero;
@@ -193,11 +206,11 @@ public class BossController : MonoBehaviour
 
     Vector2 TickShootWindup(BossBehavior config)
     {
+        // Prefer AnimEvent_Shoot; fire on windup end if the event never ran.
         windupTimer -= Time.fixedDeltaTime;
         if (windupTimer <= 0f)
         {
-            // Null-animator fallback: fire when the windup elapses if the anim event never ran.
-            if (animator == null && !shootFired)
+            if (!shootFired)
                 FireBossProjectile();
 
             EnterRecovery(config);
@@ -210,9 +223,16 @@ public class BossController : MonoBehaviour
     {
         recoveryTimer -= Time.fixedDeltaTime;
         if (recoveryTimer <= 0f)
-            state = BossState.Chase;
+            EnterChase(config);
 
         return Vector2.zero;
+    }
+
+    void EnterChase(BossBehavior config)
+    {
+        state = BossState.Chase;
+        chaseCommitTimer = config != null ? config.chaseCommitDelay : 0.35f;
+        chaseCommitInitialized = true;
     }
 
     void EnterSmashWindup(BossBehavior config)

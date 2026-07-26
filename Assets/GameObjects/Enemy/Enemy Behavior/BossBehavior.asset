@@ -15,6 +15,7 @@ MonoBehaviour:
   closeRange: 2
   midRange: 5
   recoveryDuration: 0.75
+  chaseCommitDelay: 0.35
   smashRadius: 2.25
   smashDamage: 12
   dashWindup: 0.6

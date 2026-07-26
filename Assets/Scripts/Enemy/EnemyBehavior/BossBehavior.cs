@@ -6,6 +6,7 @@ public class BossBehavior : EnemyBehavior
     public float closeRange = 2f;
     public float midRange = 5f;
     public float recoveryDuration = 0.75f;
+    public float chaseCommitDelay = 0.35f;
 
     public float smashRadius = 2.25f;
     public float smashDamage = 12f;
