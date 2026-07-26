@@ -141,6 +141,8 @@ public class GameManager : MonoBehaviour
         if (op == null)
         {
             Debug.LogError($"EnterLevel: scene '{sceneName}' not in Build Settings.");
+            transitionAnim.SetTrigger("End");
+            PlayTransitionSound(false);
             yield break;
         }
         while (!op.isDone)
