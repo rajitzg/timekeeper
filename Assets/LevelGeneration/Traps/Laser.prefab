@@ -79,7 +79,7 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: -973510639
-  m_SortingLayer: 1
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_Sprite: {fileID: -2337385045235671003, guid: 4ddd2440c0df0430facbf6da44a150c9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -200,11 +200,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   timekeeper: {fileID: 0}
-  damage: 10
-  timeToActivate: 3
-  uptime: 0.5
+  damage: 2
+  timeToActivate: 8
+  uptime: 2
   offset: 0
   animator: {fileID: 6676951429369034499}
+  tickInterval: 0.5
 --- !u!1 &8324547252968139800
 GameObject:
   m_ObjectHideFlags: 0

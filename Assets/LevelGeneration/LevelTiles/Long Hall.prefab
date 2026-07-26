@@ -604,7 +604,7 @@ MonoBehaviour:
     vector: {x: 1, y: 1}
   minDoors: 2
   maxDoors: 3
-  roomWeight: 2
+  roomWeight: 5
   roomType: 0
   occurrence:
     min: 0

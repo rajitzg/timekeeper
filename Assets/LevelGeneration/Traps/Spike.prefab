@@ -199,8 +199,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   timekeeper: {fileID: 0}
-  damage: 10
-  timeToActivate: 3
+  damage: 5
+  timeToActivate: 2
   uptime: 0.5
   offset: 0
   animator: {fileID: 2781793355508176558}
