@@ -45,10 +45,17 @@ Dungeon run
 ## Architecture
 
 ```
+Menu / new run
+  → GameManager.StartNewRun()
+      → ClearRunLoadout()
+      → EnterLevel(dungeon)   // or default starting level
+
 ItemInventory (BossKey use)
   → ItemEvents.BossKeyUsed
   → BossPortal (IUnlockable, radius check)
-      → GameManager.EnterBossScene()   // NO StartNewRun / ClearRunLoadout
+      → GameManager.EnterBossScene()
+          → EnterLevel(boss) shared load path
+          → boss-specific start (no countdown; BossArenaStarter owns fight start)
 
 BossArena scene
   → BossArenaStarter (intro delay)
@@ -62,7 +69,7 @@ Boss (EnemyHandler + BossBehavior + BossController)
   → Die → Timekeeper.Stop → GUIManager.SetPage("Win")
 
 Win page Main Menu button
-  → ClearRunLoadout + ReturnToMenu
+  → ReturnToMenu (clears loadout)
 ```
 
 Persist across the portal transition (DDOL on `GameManager`): `RelicManager`, `ItemInventory`, `sandCount`.  
@@ -82,7 +89,7 @@ Do **not** persist: dungeon layout, dungeon `Timekeeper`, player GameObject (res
 - New `MonoBehaviour` implementing `IUnlockable`, patterned on `LockedDoor`.
 - Subscribe to `ItemEvents.BossKeyUsed` (not `KeyUsed`).
 - Radius check (~1.5f); on success set `attempt.Success = true`, `Unlock()`.
-- `Unlock()`: mark unlocked, optional visual change / unlock SFX, then call `GameManager.EnterBossScene()` (or equivalent).
+- `Unlock()`: mark unlocked, optional visual change / unlock SFX, then call `GameManager.EnterBossScene()`.
 
 ### Room content (human-owned)
 
@@ -94,19 +101,19 @@ Do **not** persist: dungeon layout, dungeon `Timekeeper`, player GameObject (res
 
 ### Problem
 
-`GameManager.EnterLevel` calls `StartNewRun()` → `ClearRunLoadout()`, which would wipe items/relics/sand.
+Today `EnterLevel` owns both **run-start side effects** (`StartNewRun` / clear loadout) and **level entry** (transition, load scene, GUI, countdown). That couples “go to a level” with “wipe the run,” so the boss portal cannot reuse it.
 
-### Solution
+### Solution — invert responsibilities
 
-Add `EnterBossScene()` (name flexible) that:
+| API | Responsibility |
+|---|---|
+| `StartNewRun()` | Run-start only: `ClearRunLoadout()`, then enter the **correct starting level** (e.g. call `EnterLevel` for the dungeon). Menu “Play” hooks this. |
+| `EnterLevel(...)` | Level entry only: transition anim/SFX, load scene (prefer **scene name** over brittle `levelIndex + 2`), set `"Game GUI"`. Does **not** clear loadout. Optional/post-load start policy can differ by caller (dungeon countdown vs boss intro). |
+| `EnterBossScene()` | Thin boss-specific entry: resolve boss scene, call into the shared `EnterLevel` load path, and **skip** `LevelStartCountdown` so `BossArenaStarter` owns fight start + `StartLevelAudio`. |
 
-1. Plays the same transition anim/SFX pattern as level enter (optional but preferred).
-2. Loads the boss scene by **build index or scene name** (add scene to Editor Build Settings).
-3. Keeps `GUIManager` on `"Game GUI"`.
-4. Does **not** call `StartNewRun` / `ClearRunLoadout`.
-5. Does **not** run `LevelStartCountdown`; boss scene owns its start via `BossArenaStarter`.
+So: portal → `EnterBossScene` → shared enter-level load **without** going through `StartNewRun`. Starting a run from the menu → `StartNewRun` → `EnterLevel(dungeon)`.
 
-Build settings: append boss scene after Dungeon (exact index documented at implementation time). Prefer loading by **scene name** to avoid brittle index math (`levelIndex + 2`).
+Build settings: append boss scene after Dungeon. Prefer scene-name loads so dungeon and boss do not depend on index math.
 
 ## Boss arena
 
